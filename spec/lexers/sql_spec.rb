@@ -22,5 +22,21 @@ describe Rouge::Lexers::SQL do
     it 'recognizes one line comment on last line even when not terminated by a new line (#360)' do
       assert_tokens_equal '-- comment', ['Comment.Single', '-- comment']
     end
+
+    it 'lexes INSTALL AND LOAD followed by a placeholder as a single keyword' do
+      assert_tokens_equal 'INSTALL AND LOAD ⟨extension⟩;',
+        ['Keyword', 'INSTALL AND LOAD'],
+        ['Text', ' '],
+        ['Generic.Emph', 'extension'],
+        ['Punctuation', ';']
+    end
+
+    it 'lexes INSTALL AND LOAD followed by a quoted path as a single keyword' do
+      assert_tokens_equal "INSTALL AND LOAD 'ext.duckdb_extension';",
+        ['Keyword', 'INSTALL AND LOAD'],
+        ['Text', ' '],
+        ['Literal.String.Single', "'ext.duckdb_extension'"],
+        ['Punctuation', ';']
+    end
   end
 end

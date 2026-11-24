@@ -2776,10 +2776,14 @@ module Rouge
         # The extension name following [FORCE] INSTALL [AND LOAD] / LOAD is a regular name,
         # even if it is also a keyword or option value (e.g., `iceberg`, `delta`).
         # The optional `AND LOAD` suffix is matched greedily, so it takes precedence over `INSTALL`.
-        rule %r/^((?:FORCE\s+)?INSTALL(?:\s+AND\s+LOAD)?|LOAD|UPDATE)(\s+)(\w+)/ do |m|
+        # If the extension is a placeholder or a quoted path, only the keywords are consumed here,
+        # so that `AND` is not mistaken for the extension name.
+        rule %r/^((?:FORCE\s+)?INSTALL(?:\s+AND\s+LOAD)?|LOAD|UPDATE)(\s+)(\w+|(?=[⟨'"]))/ do |m|
           token Keyword, m[1]
           token Text, m[2]
-          if m[3] == "EXTENSIONS"
+          if m[3].empty?
+            # placeholder or quoted path, lexed by the subsequent rules
+          elsif m[3] == "EXTENSIONS"
             token Keyword, m[3]
           else
             token Name, m[3]
