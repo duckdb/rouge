@@ -2434,6 +2434,7 @@ module Rouge
           weighted_avg
           sirius_status
           waddle
+          my_extension_function
         ))
       end
 
